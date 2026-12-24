@@ -48,6 +48,7 @@ nothing links to a route that isn't built (`src/lib/gates.ts`):
 | Route | Built when |
 |---|---|
 | `/`, `/404`, `/vault/` | always |
+| `/projects/`, the header's and home page's "Projects" links | at least one project is published |
 | `/log/`, `/log/<slug>/`, `/log/tags/<tag>/`, `/rss.xml`, the header's "Logbook" link | at least one log entry is published |
 | `/colophon/`, the footer's "Colophon" link, the home page's "How this site is built" | at least one colophon note is published |
 | "see Note A" in the lake chart credit | `note-a` is published |
@@ -67,6 +68,7 @@ draft until that list is empty: `draft: false` with anything in `confirm` fails 
 | What | Where | Front matter |
 |---|---|---|
 | Home-page waypoint | `src/content/waypoints/*.md` | `name`, optional `role`, `order`, optional `links` (`label` + `href`, https or root-relative), optional `tag`, optional `reviewBy`, `draft`, `confirm` |
+| Portfolio project | `src/content/projects/*.md` | `name`, `order`, optional `stack`, `links` (at least one), `draft`, `confirm` |
 | Log entry | `src/content/log/*.md` or `*.mdx` | `title`, `description`, `pubDate`, optional `updatedDate`, `tags`, optional `canonicalUrl` (https), `kind` (`entry` or `decision`), `decision` and optional `revisit` for decisions, `draft`, `confirm` |
 | Colophon note | `src/content/notes/note-<letter>.md` | `title`, `backedBy` (claim ids), optional `appendix: csp-policy`, `draft`, `confirm` |
 | Interactive component | `src/components/*.tsx` | Import into an `.mdx` entry and render with `client:visible` |

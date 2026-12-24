@@ -21,6 +21,13 @@ const latest = posts.slice(0, 3);
           <a href="https://www.linkedin.com/in/gabrieljaquish/" rel="me noopener">LinkedIn<span aria-hidden="true"> ↗</span></a>
         </li>
         {
+          has.projects && (
+            <li>
+              <a href="/projects/">Projects<span aria-hidden="true"> →</span></a>
+            </li>
+          )
+        }
+        {
           has.colophon && (
             <li>
               <a href="/colophon/">How this site is built<span aria-hidden="true"> →</span></a>

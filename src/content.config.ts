@@ -36,6 +36,21 @@ const waypoints = defineCollection({
     .refine(publishable, unconfirmed),
 });
 
+// Portfolio: one Markdown file per public project in src/content/projects/. /projects/ exists only
+// once at least one is published.
+const projects = defineCollection({
+  loader: glob({ base: './src/content/projects', pattern: '*.md' }),
+  schema: z
+    .object({
+      name: z.string(), // the project's h2
+      order: z.number().int(), // lower numbers first
+      stack: z.string().min(1).optional(), // what it's built with, one short line
+      links: z.array(link).min(1),
+      ...gate,
+    })
+    .refine(publishable, unconfirmed),
+});
+
 // Logbook entries: Markdown or MDX directly in src/content/log/ (flat, so ids never contain a
 // slash). MDX can embed React components. /log/, its tag pages and RSS exist only once at least
 // one entry is published (see src/lib/gates.ts).
@@ -84,4 +99,4 @@ const notes = defineCollection({
     .refine(publishable, unconfirmed),
 });
 
-export const collections = { waypoints, log, notes };
+export const collections = { waypoints, projects, log, notes };

@@ -1,0 +1,43 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getProjects, type Project } from '../../lib/gates';
+
+// Gated: /projects/ is built only once at least one project is published.
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.length ? [{ params: { index: undefined }, props: { projects } }] : [];
+}
+
+const { projects } = Astro.props as { projects: Project[] };
+const items = await Promise.all(
+  projects.map(async (project) => ({ project, Content: (await render(project)).Content })),
+);
+---
+
+<Base title="Projects" description="Public projects Gabriel Jaquish has built, with links to the source.">
+  <h1>Projects</h1>
+  <p class="muted">Things I’ve built that you can poke around in.</p>
+  {
+    items.map(({ project, Content }) => (
+      <section id={project.id} class="project" aria-labelledby={`${project.id}-h`}>
+        <h2 id={`${project.id}-h`}>{project.data.name}</h2>
+        {project.data.stack && <p class="muted">{project.data.stack}</p>}
+        <Content />
+        <ul class="project-links" role="list">
+          {project.data.links.map((link) => (
+            <li>
+              <a href={link.href} rel={link.href.startsWith('http') ? 'noopener' : undefined}>
+                {link.label}
+                <span class="visually-hidden">: {project.data.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        {import.meta.env.DEV && project.data.draft && (
+          <p class="draft-flag" data-draft>DRAFT · {project.data.confirm.join(' · ')}</p>
+        )}
+      </section>
+    ))
+  }
+</Base>

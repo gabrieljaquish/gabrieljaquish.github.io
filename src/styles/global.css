@@ -762,3 +762,16 @@ pre {
 .terminal .err {
   color: #ff7b72;
 }
+
+/* Projects page: one block per project, links in a row. */
+.project {
+  margin-top: 2.5rem;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  padding: 0;
+  list-style: none;
+}

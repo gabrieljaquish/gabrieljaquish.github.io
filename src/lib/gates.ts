@@ -1,11 +1,13 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
-// Route gates. A route exists only when it has real content: /log/, its tag pages and /rss.xml
+// Route gates. A route exists only when it has real content: /projects/ appears with the first
+// published project; /log/, its tag pages and /rss.xml
 // appear with the first published entry, /colophon/ with the first published note, and nothing
 // links to a route that isn't built. Drafts show up in `astro dev` but never in a build.
 
 export type Post = CollectionEntry<'log'>;
 export type Waypoint = CollectionEntry<'waypoints'>;
+export type Project = CollectionEntry<'projects'>;
 export type Note = CollectionEntry<'notes'>;
 
 export interface NavItem {
@@ -43,6 +45,12 @@ export async function getWaypoints(): Promise<Waypoint[]> {
   return waypoints.sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
 }
 
+// Published projects in display order.
+export async function getProjects(): Promise<Project[]> {
+  const projects = await getCollection('projects', ({ data }) => visible(data));
+  return projects.sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+}
+
 // Waypoint id -> display number, 1-based, from the sort order of what is published.
 export function waypointNumbers(waypoints: Waypoint[]): Map<string, number> {
   return new Map(waypoints.map((wp, i) => [wp.id, i + 1]));
@@ -58,12 +66,13 @@ export async function getNotes(): Promise<Note[]> {
 export const noteLetter = (id: string) => id.replace(/^note-/, '').toUpperCase();
 
 export async function gates() {
-  const [posts, notes] = await Promise.all([getPosts(), getNotes()]);
+  const [posts, notes, projects] = await Promise.all([getPosts(), getNotes(), getProjects()]);
   return {
     posts,
     notes,
     has: {
       log: posts.length > 0,
+      projects: projects.length > 0,
       colophon: notes.length > 0,
       // The footer's chart credit points at Note A (sources) only while it is published.
       noteA: notes.some((n) => n.id === 'note-a'),
@@ -83,7 +92,10 @@ export function countTags(posts: Post[]): [string, number][] {
 // Header navigation. The brand link is home, so there is no separate "Home" item.
 export async function navItems(): Promise<NavItem[]> {
   const { has } = await gates();
-  return has.log ? [{ href: '/log/', label: 'Logbook' }] : [];
+  return [
+    ...(has.projects ? [{ href: '/projects/', label: 'Projects' }] : []),
+    ...(has.log ? [{ href: '/log/', label: 'Logbook' }] : []),
+  ];
 }
 
 // The 404 page's `ls` line: only routes that are actually built.
@@ -91,6 +103,7 @@ export async function lsEntries(): Promise<NavItem[]> {
   const { has } = await gates();
   return [
     { href: '/', label: 'home' },
+    ...(has.projects ? [{ href: '/projects/', label: 'projects' }] : []),
     ...(has.log ? [{ href: '/log/', label: 'log' }] : []),
     ...(has.colophon ? [{ href: '/colophon/', label: 'colophon' }] : []),
   ];
